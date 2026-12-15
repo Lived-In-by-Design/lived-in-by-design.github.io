@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="edition/paper.css?v=18">
 
 <script defer src="edition/room-viewer.js?v=18"></script>
-<script defer src="edition/collection.js"></script><script defer src="edition/demos.js?v=18"></script>
+<script defer src="edition/collection.js?v=19"></script><script defer src="edition/demos.js?v=19"></script>
 </head>
 <body id="top">
 <a class="skip" href="#content">Skip to content</a>
@@ -37,18 +37,18 @@
 <div class="resources">
 <a role="link" aria-disabled="true">Paper</a>
 <a role="link" aria-disabled="true">Code (coming soon)</a>
-<a href="#room-scenes">Explore 3D</a><a href="#robot">Robot Demos</a><a href="#citation">BibTeX</a>
+<a href="https://huggingface.co/datasets/ZhongWG/Lived-In-by-Design" target="_blank" rel="noopener">Dataset</a><a href="#room-scenes">Explore 3D</a><a href="#robot">Robot Demos</a><a href="#citation">BibTeX</a>
 </div>
 <div class="overview">
 <figure>
   <video id="teaser" preload="auto" playsinline muted autoplay loop disablepictureinpicture disableremoteplayback
-    poster="edition/films/room-orbit.webp" src="https://zhongwg-lived-in-by-design.static.hf.space/edition/films/orbit-inline.mp4"
+    poster="edition/films/room-orbit.webp" src="https://huggingface.co/datasets/ZhongWG/Lived-In-by-Design/resolve/main/videos/mp4/orbit-inline.mp4"
     aria-label="Rotating views of 31 generated rooms"></video>
   <figcaption>Room overview</figcaption>
 </figure>
 <figure>
   <video id="tour-video" preload="auto" playsinline muted autoplay loop disablepictureinpicture disableremoteplayback
-    poster="edition/films/forward-walk.webp" src="https://zhongwg-lived-in-by-design.static.hf.space/edition/films/walkthrough-inline.mp4"
+    poster="edition/films/forward-walk.webp" src="https://huggingface.co/datasets/ZhongWG/Lived-In-by-Design/resolve/main/videos/mp4/walkthrough-inline.mp4"
     aria-label="First-person walkthrough of a home library and dining room"></video>
   <figcaption>Interior walkthrough</figcaption>
 </figure>
@@ -94,14 +94,14 @@
 <h2>Robot Navigation in Generated Scenes</h2>
 <p>Open floor space connects furniture across the room, giving mobile robots room to maneuver. These layouts support goal-directed navigation, such as reaching a reception desk by going around a seating area.</p>
 <div class="nav-evidence"><figure><div class="map-frame"><img id="nav-map" src="assets/simulation/navigation/case-108-map-hd.webp" alt="Hotel lobby floor plan with route" loading="eager"><svg id="nav-route" viewBox="0 0 1000 1125" preserveAspectRatio="none" aria-hidden="true"><path class="route-halo"/><path class="route-line"/><circle class="route-start" r="8"/><circle class="route-end" r="8"/><g class="route-marker"><circle r="12"/><path d="M-3 -5 6 0 -3 5z"/></g></svg></div><figcaption>Floor plan &amp; route</figcaption></figure>
-<figure><video id="nav-video" controls preload="auto" playsinline muted poster="assets/simulation/navigation/case-108-poster.webp" src="https://zhongwg-lived-in-by-design.static.hf.space/assets/simulation/navigation/case-108-rgb-depth.mp4" aria-label="Hotel lobby RGB and depth navigation replay"></video><figcaption><span>RGB</span><span>Depth</span></figcaption></figure></div>
+<figure><video id="nav-video" controls preload="auto" playsinline muted poster="assets/simulation/navigation/case-108-poster.webp" src="https://huggingface.co/datasets/ZhongWG/Lived-In-by-Design/resolve/main/videos/mp4/case-108-rgb-depth.mp4" aria-label="Hotel lobby RGB and depth navigation replay"></video><figcaption><span>RGB</span><span>Depth</span></figcaption></figure></div>
 <div class="switches" id="nav-choices" aria-label="Choose a navigation demo"></div>
 </section>
 <section id="robot">
 <h2>Robot Manipulation</h2>
 <p>Each object in our generated scenes is an independent physical body, so the scenes can be used directly for robot simulation. We demonstrate pick-and-place tasks in MuJoCo and Drake.</p>
 <div class="task-line"><strong>Task</strong><span id="robot-note"></span></div>
-<video id="robot-video" controls preload="auto" playsinline muted width="1920" height="1080" poster="edition/films/glass-to-coffee-table-poster.webp" src="https://zhongwg-lived-in-by-design.static.hf.space/edition/films/glass-to-coffee-table.mp4" aria-label="Living room manipulation with three synchronized views"></video>
+<video id="robot-video" controls preload="auto" playsinline muted width="1920" height="1080" poster="edition/films/glass-to-coffee-table-poster.webp" src="https://huggingface.co/datasets/ZhongWG/Lived-In-by-Design/resolve/main/videos/mp4/glass-to-coffee-table.mp4" aria-label="Living room manipulation with three synchronized views"></video>
 <div class="switches" aria-label="Choose a manipulation demo">
 <button data-robot="glass-to-coffee-table">Living room</button>
 <button data-robot="mug-to-dining-table">Kitchen</button>
@@ -112,7 +112,7 @@
 <section id="earthquake">
 <h2>Earthquake Simulation</h2>
 <p>Each piece of furniture and every smaller object is a separate physical body. Shaking the floor reveals how objects slide, topple, and collide, allowing us to study how placement affects stability.</p>
-<video id="quake-video" controls preload="auto" playsinline muted loop poster="assets/simulation/earthquake/scenes-earthquake-poster-v2-20261210.webp" src="https://zhongwg-lived-in-by-design.static.hf.space/assets/simulation/earthquake/scenes-earthquake-loop-v2-20261210.mp4" aria-label="Ground-motion simulations in generated rooms"></video>
+<video id="quake-video" controls preload="auto" playsinline muted loop poster="assets/simulation/earthquake/scenes-earthquake-poster-v2-20261210.webp" src="https://huggingface.co/datasets/ZhongWG/Lived-In-by-Design/resolve/main/videos/mp4/scenes-earthquake-loop-v2-20261210.mp4" aria-label="Ground-motion simulations in generated rooms"></video>
 
 </section>
 <section id="citation"><h2>Citation</h2>

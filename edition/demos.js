@@ -1,5 +1,5 @@
 'use strict';
-const mediaOrigin = 'https://zhongwg-lived-in-by-design.static.hf.space/';
+const mediaOrigin = 'https://huggingface.co/datasets/ZhongWG/Lived-In-by-Design/resolve/main/';
 const get = id => document.getElementById(id);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const pad = id => String(id).padStart(3, '0');
@@ -9,7 +9,7 @@ function pressed(buttons, selected) {
   buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
 }
 function webmSource(src) {
-  return mediaOrigin + 'edition/webm/' + src.split('/').pop().replace(/\.mp4$/, '.webm');
+  return mediaOrigin + 'videos/webm/' + src.split('/').pop().replace(/\.mp4$/, '.webm');
 }
 
 for (const video of all('video')) {
@@ -26,7 +26,7 @@ for (const video of all('video')) {
 }
 
 function media(video, src, poster, label) {
-  src = new URL(src, mediaOrigin).href;
+  src = mediaOrigin + 'videos/mp4/' + src.split('/').pop();
   video.setAttribute('aria-label', label);
   if (video.getAttribute('src').endsWith('.webm')) src = webmSource(src);
   if (video.getAttribute('src') === src) return;
@@ -385,7 +385,7 @@ const demoObserver = 'IntersectionObserver' in window
 // Start buffering alternate cases as soon as the main video sources are assigned.
 const alternateVideos = new Map();
 function bufferCase(player, src) {
-  src = new URL(src, mediaOrigin).href;
+  src = mediaOrigin + 'videos/mp4/' + src.split('/').pop();
   const clip = document.createElement('video');
   clip.muted = true;
   clip.playsInline = true;
