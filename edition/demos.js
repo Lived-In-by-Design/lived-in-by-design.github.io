@@ -12,28 +12,74 @@ function webmSource(src) {
   return mediaOrigin + 'videos/webm/' + src.split('/').pop().replace(/\.mp4$/, '.webm');
 }
 
-for (const video of all('video')) {
+for (const video of all('.overview video')) {
   const supportsWebm = video.canPlayType('video/webm; codecs="vp9"');
   if (!supportsWebm) continue;
   function tryWebm() {
     const src = video.getAttribute('src');
     if (!src.endsWith('.mp4')) return;
     video.src = webmSource(src);
-    if (video.autoplay) video.play().catch(() => {});
+    if (video.autoplay && video.hasAttribute('src')) video.play().catch(() => {});
   }
   video.addEventListener('error', tryWebm);
   if (video.error || !video.canPlayType('video/mp4; codecs="avc1.640028"')) tryWebm();
 }
 
+const videoFiles = new Map();
+function videoURL(player, src) {
+  const mp4 = mediaOrigin + 'videos/mp4/' + src.split('/').pop();
+  return !player.canPlayType('video/mp4; codecs="avc1.640028"') &&
+    player.canPlayType('video/webm; codecs="vp9"') ? webmSource(mp4) : mp4;
+}
+function preloadClip(url) {
+  if (!videoFiles.has(url)) {
+    const request = (async () => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await fetch(url, {credentials:'omit'});
+          if (!response.ok) throw new Error('Video unavailable');
+          const blob = await response.blob();
+          if (!blob.size || blob.type.includes('text/html')) throw new Error('Invalid video');
+          return URL.createObjectURL(blob);
+        } catch {
+          if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
+        }
+      }
+      return url;
+    })();
+    videoFiles.set(url, request);
+  }
+  return videoFiles.get(url);
+}
 function media(video, src, poster, label) {
-  src = mediaOrigin + 'videos/mp4/' + src.split('/').pop();
+  const url = videoURL(video, src);
   video.setAttribute('aria-label', label);
-  if (video.getAttribute('src').endsWith('.webm')) src = webmSource(src);
-  if (video.getAttribute('src') === src) return;
-
+  if (video.dataset.active === url) return;
+  video.dataset.active = url;
   video.poster = poster;
-  video.src = src;
+  video.pause();
+  video.onerror = null;
+  video.removeAttribute('src');
   video.load();
+  const attach = async source => {
+    const local = await preloadClip(source);
+    if (video.dataset.active !== url) return;
+    video.onerror = () => {
+      if (video.dataset.active !== url || !video.error) return;
+      if (video.src.startsWith('blob:')) {
+        video.src = source;
+        if (video.autoplay && video.hasAttribute('src')) video.play().catch(() => {});
+      } else if (source.endsWith('.mp4') && video.canPlayType('video/webm; codecs="vp9"')) {
+        attach(webmSource(source));
+      }
+    };
+    video.src = local;
+    if (video.autoplay && video.hasAttribute('src')) video.play().catch(() => {});
+  };
+  attach(url);
+}
+for (const player of all('video[data-src]')) {
+  media(player, player.dataset.src, player.poster, player.getAttribute('aria-label'));
 }
 
 const menu = document.querySelector('.menu-btn');
@@ -72,7 +118,7 @@ function playlist(video, buttons, render) {
     if (index === buttons.length - 1) direction = -1;
     pressed(buttons, buttons[index]);
     render(index);
-    if (video.autoplay) video.play().catch(() => {});
+    if (video.autoplay && video.hasAttribute('src')) video.play().catch(() => {});
   }
   buttons.forEach((button, i) => button.onclick = () => select(i));
   video.onended = () => select(index + direction);
@@ -95,9 +141,6 @@ playlist(get('robot-video'), tasks, index => {
 });
 
 const mobileViewer = window.LivedRoom?.mobile ?? (/Android|iPhone|iPad|Mobile|HarmonyOS/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1);
-if (mobileViewer) {
-  document.querySelector('#room-scenes > p').textContent = 'Select a scene to explore. Tap objects to view them in isolation. A lightweight preview appears first, followed by a model optimized for mobile devices.';
-}
 let currentRoom = 181, viewer, selectionVersion = 0;
 const atlas = document.querySelector('.atlas');
 const models = Object.fromEntries(collection.rooms.map(room => [String(room.id),{src:new URL(room.model, mediaOrigin).href}]));
@@ -119,7 +162,7 @@ async function loadHD() {
     const elapsed = Math.floor((performance.now() - start) / 1000);
     hdTime.textContent = (percent >= 0 && percent < 100 ? percent + '% · ' : '') + elapsed + ' s';
   };
-  hdLabel.textContent = mobileViewer ? 'Loading details' : 'Loading HD';
+  hdLabel.textContent = 'Loading details';
   hdRetry.hidden = true;
   hdTime.hidden = hdBar.hidden = hd.hidden = false;
   hdBar.removeAttribute('value');
@@ -131,13 +174,13 @@ async function loadHD() {
       percent = value;
       hdBar.value = value;
       if (value === 100) {
-        hdLabel.textContent = mobileViewer ? 'Preparing details' : 'Preparing HD';
+        hdLabel.textContent = 'Preparing details';
         hdBar.hidden = true;
       }
       tick();
     });
     if (version !== selectionVersion) return;
-    hdLabel.textContent = mobileViewer ? 'Scene ready' : 'HD ready';
+    hdLabel.textContent = 'Scene ready';
     hdTime.textContent = ((performance.now() - start) / 1000).toFixed(1) + ' s';
     hdBar.hidden = true;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -145,7 +188,7 @@ async function loadHD() {
     }));
   } catch {
     if (version !== selectionVersion) return;
-    hdLabel.textContent = mobileViewer ? 'Preview only' : 'HD unavailable';
+    hdLabel.textContent = 'Preview only';
     hdBar.hidden = hdTime.hidden = true;
     hdRetry.hidden = false;
   } finally {
@@ -393,7 +436,7 @@ const demoObserver = 'IntersectionObserver' in window
       for (const {target: video, isIntersecting} of entries) {
         if (isIntersecting) {
           video.autoplay = true;
-          video.play().catch(() => {});
+          if (video.hasAttribute('src')) video.play().catch(() => {});
         } else if (video.autoplay) {
           video.autoplay = false;
           video.pause();
@@ -402,17 +445,8 @@ const demoObserver = 'IntersectionObserver' in window
     }, {rootMargin: '240px 0px'})
   : null;
 
-// Start buffering alternate cases as soon as the main video sources are assigned.
-const alternateVideos = new Map();
 function bufferCase(player, src) {
-  src = mediaOrigin + 'videos/mp4/' + src.split('/').pop();
-  const clip = document.createElement('video');
-  clip.muted = true;
-  clip.playsInline = true;
-  clip.preload = mobileViewer ? 'metadata' : 'auto';
-  clip.setAttribute('fetchpriority', 'low');
-  clip.src = player.getAttribute('src').endsWith('.webm') ? webmSource(src) : src;
-  alternateVideos.set(src, clip);
+  preloadClip(videoURL(player, src));
 }
 for (const spec of collection.navigation.slice(1)) {
   bufferCase(nav, 'assets/simulation/navigation/case-' + pad(spec.id) + '-rgb-depth.mp4');
