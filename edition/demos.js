@@ -94,6 +94,10 @@ playlist(get('robot-video'), tasks, index => {
   get('robot-note').textContent = note;
 });
 
+const mobileViewer = window.LivedRoom?.mobile ?? (/Android|iPhone|iPad|Mobile|HarmonyOS/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1);
+if (mobileViewer) {
+  document.querySelector('#room-scenes > p').textContent = 'Select a scene to explore. Tap objects to view them in isolation. A lightweight preview appears first, followed by a model optimized for mobile devices.';
+}
 let currentRoom = 181, viewer, selectionVersion = 0;
 const atlas = document.querySelector('.atlas');
 const models = Object.fromEntries(collection.rooms.map(room => [String(room.id),{src:new URL(room.model, mediaOrigin).href}]));
@@ -115,7 +119,7 @@ async function loadHD() {
     const elapsed = Math.floor((performance.now() - start) / 1000);
     hdTime.textContent = (percent >= 0 && percent < 100 ? percent + '% · ' : '') + elapsed + ' s';
   };
-  hdLabel.textContent = 'Loading HD';
+  hdLabel.textContent = mobileViewer ? 'Loading details' : 'Loading HD';
   hdRetry.hidden = true;
   hdTime.hidden = hdBar.hidden = hd.hidden = false;
   hdBar.removeAttribute('value');
@@ -127,13 +131,13 @@ async function loadHD() {
       percent = value;
       hdBar.value = value;
       if (value === 100) {
-        hdLabel.textContent = 'Preparing HD';
+        hdLabel.textContent = mobileViewer ? 'Preparing details' : 'Preparing HD';
         hdBar.hidden = true;
       }
       tick();
     });
     if (version !== selectionVersion) return;
-    hdLabel.textContent = 'HD ready';
+    hdLabel.textContent = mobileViewer ? 'Scene ready' : 'HD ready';
     hdTime.textContent = ((performance.now() - start) / 1000).toFixed(1) + ' s';
     hdBar.hidden = true;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -141,7 +145,7 @@ async function loadHD() {
     }));
   } catch {
     if (version !== selectionVersion) return;
-    hdLabel.textContent = 'HD unavailable';
+    hdLabel.textContent = mobileViewer ? 'Preview only' : 'HD unavailable';
     hdBar.hidden = hdTime.hidden = true;
     hdRetry.hidden = false;
   } finally {
@@ -194,7 +198,7 @@ async function openRoom() {
     if (!window.LivedRoom) {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'edition/room-viewer.js?v=18&retry=1';
+        script.src = 'edition/room-viewer.js?v=20&retry=1';
         script.onload = resolve;
         script.onerror = reject;
         document.head.appendChild(script);
@@ -203,7 +207,22 @@ async function openRoom() {
     if (!window.LivedRoom) throw new Error('script');
     if (version !== selectionVersion) return;
     stage = 'graphics';
-    if (!viewer) viewer = new window.LivedRoom.SceneViewer(get('three-stage'), models);
+    if (!viewer) {
+      viewer = new window.LivedRoom.SceneViewer(get('three-stage'), models);
+      viewer.onPick = setupInspector;
+      const canvas = viewer.renderer.domElement;
+      canvas.addEventListener('webglcontextlost', event => {
+        event.preventDefault();
+        clearHD();
+        viewer.hdRequest?.abort();
+        get('viewer-error').textContent = '3D rendering paused. Restoring the scene…';
+        get('viewer-error').hidden = false;
+      });
+      canvas.addEventListener('webglcontextrestored', () => {
+        get('viewer-error').hidden = true;
+        viewer.draw();
+      });
+    }
     stage = 'download';
     await viewer.load(String(id));
     if (version !== selectionVersion) return;
@@ -227,7 +246,7 @@ async function openRoom() {
     } else if (stage === 'graphics' || /WebGL|context creation/i.test(error?.message)) {
       message = 'WebGL 2 could not start. Check hardware acceleration in your browser.';
     } else if ([401, 403].includes(status) || error?.message === 'access') {
-      message = 'Sign in to Hugging Face and open the private Space in a new tab.';
+      message = 'The model is temporarily unavailable. Please retry.';
     } else if (status) {
       message = 'Room download failed (HTTP ' + status + '). Please retry.';
     } else if (error?.message === 'decode') {
@@ -249,7 +268,7 @@ async function openRoom() {
     }
   }
 }
-const conserveData = !!navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType);
+const conserveData = mobileViewer || !!navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType);
 let started = false, inView = !('IntersectionObserver' in window);
 get('room-select').onchange = event => {
   started = true;
@@ -269,6 +288,7 @@ get('show-all').onclick = () => {
   get('show-all').disabled = true;
 };
 function setupInspector() {
+  if (mobileViewer && !viewer?.selected) return;
   if (!get('object-details').open || !viewer?.ready || window.__objectViewer) return;
   try {
     window.__objectViewer = new window.LivedRoom.MiniObjectViewer(get('object-mini-stage'));
@@ -304,7 +324,7 @@ if ('IntersectionObserver' in window) {
     if (inView && viewer?.ready && viewer.currentId === String(currentRoom))
       loadHD();
     if (inView && !started) { started = true; openRoom(); }
-  }, {rootMargin:'1550px 0px'}).observe(atlas);
+  }, {rootMargin:mobileViewer ? '320px 0px' : '1550px 0px'}).observe(atlas);
 } else if (!started) { started = true; openRoom(); }
 
 const nav = get('nav-video'), navPath = document.querySelector('.route-line');
@@ -389,7 +409,7 @@ function bufferCase(player, src) {
   const clip = document.createElement('video');
   clip.muted = true;
   clip.playsInline = true;
-  clip.preload = 'auto';
+  clip.preload = mobileViewer ? 'metadata' : 'auto';
   clip.setAttribute('fetchpriority', 'low');
   clip.src = player.getAttribute('src').endsWith('.webm') ? webmSource(src) : src;
   alternateVideos.set(src, clip);
