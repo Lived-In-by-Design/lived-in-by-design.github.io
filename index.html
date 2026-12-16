@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="edition/paper.css?v=18">
 
 <script defer src="edition/room-viewer.js?v=21"></script>
-<script defer src="edition/collection.js?v=19"></script><script defer src="edition/demos.js?v=21"></script>
+<script defer src="edition/collection.js?v=19"></script><script defer src="edition/demos.js?v=22"></script>
 </head>
 <body id="top">
 <a class="skip" href="#content">Skip to content</a>
@@ -64,7 +64,7 @@
 </section>
 <section id="room-scenes">
 <h2>Interactive 3D Scenes</h2>
-<p>Select a scene to explore. Click or tap an object to view it in isolation. A lightweight preview appears first while a more detailed model loads automatically.</p>
+<p>Select a scene to explore. Click or tap an object to view it in isolation. A lightweight preview appears first while a more detailed model loads automatically.<span id="mobile-model-note" hidden style="color:#656b7d"> For the best visual quality, we recommend viewing on a desktop, as mobile devices use lower-resolution models for performance.</span></p>
 <div class="atlas">
 <div class="atlas-stage" id="three-stage"><div id="viewer-poster"><img id="viewer-poster-image" src="assets/cases/181/cover-hd.webp" width="1920" height="1440" alt="Home library interior" loading="lazy"><button type="button" class="button primary" id="load-model" hidden>Retry</button></div>
 <p id="viewer-progress" role="status" hidden></p><div id="hd-status" hidden><span id="hd-label" role="status"></span><span id="hd-time"></span><progress id="hd-bar" max="100" aria-label="Full-resolution model download"></progress><button id="hd-retry" type="button" hidden>Retry</button></div><p id="viewer-error" role="status" hidden></p></div>

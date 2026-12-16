@@ -141,6 +141,7 @@ playlist(get('robot-video'), tasks, index => {
 });
 
 const mobileViewer = window.LivedRoom?.mobile ?? (/Android|iPhone|iPad|Mobile|HarmonyOS/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1);
+if (mobileViewer) get('mobile-model-note').hidden = false;
 let currentRoom = 181, viewer, selectionVersion = 0;
 const atlas = document.querySelector('.atlas');
 const models = Object.fromEntries(collection.rooms.map(room => [String(room.id),{src:new URL(room.model, mediaOrigin).href}]));
